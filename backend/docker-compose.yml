@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: salary-management-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: salary_management
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - salary-management-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  salary-management-postgres-data:
