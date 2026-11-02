@@ -1,6 +1,11 @@
 package com.incubyte.salary_management.employee;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -52,5 +57,29 @@ class EmployeeRepositoryTest {
 
         assertThat(employeeRepository.existsByEmployeeId("EMP00002")).isTrue();
         assertThat(employeeRepository.existsByEmployeeId("EMP99999")).isFalse();
+    }
+    @Test
+    void shouldFilterEmployeesAndSortPagedResults() {
+        employeeRepository.saveAll(List.of(
+                new Employee("FLT00001", "FilterProbe Alpha", "Product",
+                        "Product Manager", "Canada", new BigDecimal("75000.00"), "CAD"),
+                new Employee("FLT00002", "FilterProbe Zulu", "Product",
+                        "Product Manager", "Canada", new BigDecimal("95000.00"), "CAD"),
+                new Employee("FLT00003", "FilterProbe Sales", "Sales",
+                        "Sales Executive", "Canada", new BigDecimal("85000.00"), "CAD"),
+                new Employee("FLT00004", "FilterProbe India", "Product",
+                        "Product Manager", "India", new BigDecimal("90000.00"), "INR")
+        ));
+
+        Page<Employee> result = employeeRepository.findAll(
+                EmployeeSpecification.filter("filterprobe", "product", "canada"),
+                PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "salary"))
+        );
+
+        assertThat(result.getTotalElements()).isEqualTo(2);
+        assertThat(result.getNumberOfElements()).isEqualTo(1);
+        assertThat(result.getContent())
+                .extracting(Employee::getEmployeeId)
+                .containsExactly("FLT00002");
     }
 }

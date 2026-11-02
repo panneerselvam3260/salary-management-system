@@ -2,6 +2,13 @@ package com.incubyte.salary_management.employee;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -235,5 +242,69 @@ class EmployeeServiceTest {
         );
 
         verify(employeeRepository, never()).deleteById(anyLong());
+    }
+    @Test
+    void shouldUseRequestedPageFiltersAndSort() {
+        Employee employee = new Employee(
+                "EMP001", "Arun Kumar", "Engineering", "Software Engineer",
+                "India", new BigDecimal("750000.00"), "INR"
+        );
+        Pageable requestedPage =
+                PageRequest.of(2, 10, Sort.by(Sort.Direction.DESC, "salary"));
+        Page<Employee> employeePage =
+                new PageImpl<>(List.of(employee), requestedPage, 35);
+        when(employeeRepository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(employeePage);
+
+        EmployeePageResponse response = employeeService.getAll(
+                2, 10, "Arun", "Engineering", "India", "salary", "desc"
+        );
+
+        assertEquals(2, response.page());
+        assertEquals(10, response.size());
+        assertEquals(35, response.totalElements());
+        assertEquals(4, response.totalPages());
+        assertEquals("EMP001", response.content().get(0).employeeId());
+
+        ArgumentCaptor<Pageable> pageableCaptor =
+                ArgumentCaptor.forClass(Pageable.class);
+        verify(employeeRepository).findAll(
+                any(Specification.class), pageableCaptor.capture()
+        );
+        Pageable actualPageable = pageableCaptor.getValue();
+        assertEquals(2, actualPageable.getPageNumber());
+        assertEquals(10, actualPageable.getPageSize());
+        assertEquals(
+                Sort.Direction.DESC,
+                actualPageable.getSort().getOrderFor("salary").getDirection()
+        );
+    }
+
+    @Test
+    void shouldClampPageAndDefaultInvalidSort() {
+        when(employeeRepository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenAnswer(invocation -> {
+                    Pageable pageable = invocation.getArgument(1);
+                    return new PageImpl<>(List.<Employee>of(), pageable, 0);
+                });
+
+        EmployeePageResponse response = employeeService.getAll(
+                -1, 500, "", "", "", "unsupported", "sideways"
+        );
+
+        ArgumentCaptor<Pageable> pageableCaptor =
+                ArgumentCaptor.forClass(Pageable.class);
+        verify(employeeRepository).findAll(
+                any(Specification.class), pageableCaptor.capture()
+        );
+        Pageable actualPageable = pageableCaptor.getValue();
+        assertEquals(0, actualPageable.getPageNumber());
+        assertEquals(100, actualPageable.getPageSize());
+        assertEquals(
+                Sort.Direction.ASC,
+                actualPageable.getSort().getOrderFor("name").getDirection()
+        );
+        assertEquals(0, response.page());
+        assertEquals(100, response.size());
     }
 }
