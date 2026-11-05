@@ -1,1 +1,56 @@
-<app-employees></app-employees>
+﻿<div class="app-layout">
+
+  <aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">S</div>
+      <div class="brand-text">
+        <h2>SalaryPro</h2>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <div class="sidebar-menu">
+      <span class="menu-heading">MAIN MENU</span>
+
+      <nav>
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1"/>
+                <rect x="13" y="3" width="8" height="5" rx="1"/>
+                <rect x="13" y="10" width="8" height="11" rx="1"/>
+                <rect x="3" y="13" width="8" height="8" rx="1"/>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </a>
+
+        <a routerLink="/employees" routerLinkActive="active">
+          <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="10" cy="7" r="4"/>
+                <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            </span>
+          <span>Employees</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        System Online
+      </div>
+      <p>SalaryPro v1.0.0</p>
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

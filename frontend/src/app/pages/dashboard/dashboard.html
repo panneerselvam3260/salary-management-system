@@ -1,0 +1,375 @@
+﻿<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <h1>HR Analytics Dashboard</h1>
+      <p>Overview of employee and salary statistics</p>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="loadDashboard()" [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Refresh Data' }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="state-message">Loading dashboard analytics...</div>
+  }
+
+  @if (error) {
+    <div class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadDashboard()">Retry</button>
+    </div>
+  }
+
+  @if (summary; as data) {
+
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <div class="card-icon employees-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="10" cy="7" r="4"/>
+            <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <span>Total Employees</span>
+          <h2>{{ data.totalEmployees | number }}</h2>
+          <small>Employees across all countries</small>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon currency-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 10h18"/>
+            <path d="M7 15h3"/>
+            <path d="M16 15h1"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <span>Supported Currencies</span>
+          <h2>{{ data.currencyStatistics.length }}</h2>
+          <small>Different payroll currencies</small>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon department-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 21V9h6v12"/>
+            <path d="M7 7h2M15 7h2M7 11h1M16 11h1"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <span>Department Groups</span>
+          <h2>{{ departmentStatistics.length }}</h2>
+          <small>Department and currency combinations</small>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon country-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <span>Countries</span>
+          <h2>{{ countryStatistics.length }}</h2>
+          <small>Countries represented</small>
+        </div>
+      </div>
+
+    </div>
+
+    <section class="analytics-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Salary Overview</h2>
+          <p>Payroll statistics grouped by currency</p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Currency</th>
+              <th>Employees</th>
+              <th>Total Payroll</th>
+              <th>Average Salary</th>
+              <th>Minimum Salary</th>
+              <th>Maximum Salary</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of data.currencyStatistics; track item.currency) {
+              <tr>
+                <td><span class="currency-badge">{{ item.currency }}</span></td>
+                <td>{{ item.employeeCount | number }}</td>
+                <td class="amount">{{ item.totalPayroll | number:'1.2-2' }} {{ item.currency }}</td>
+                <td>{{ item.averageSalary | number:'1.2-2' }}</td>
+                <td>{{ item.minimumSalary | number:'1.2-2' }}</td>
+                <td>{{ item.maximumSalary | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  }
+
+    @if (summary) {
+    <div class="charts-grid">
+
+      <!-- Salary Distribution Chart -->
+      <section class="analytics-section salary-chart-section">
+        <div class="section-header">
+          <div>
+            <h2>Salary Distribution</h2>
+            <p>Total payroll by currency</p>
+          </div>
+        </div>
+
+        <div class="chart-note">
+          Each currency is displayed separately. No currency conversion is applied.
+        </div>
+
+        <div class="chart-container">
+          <svg viewBox="0 0 760 270" role="img" aria-label="Salary distribution by currency">
+            <line x1="25" y1="205" x2="735" y2="205" class="chart-axis"/>
+
+            @for (item of currencies; track item.currency; let i = $index) {
+              <rect
+                [attr.x]="35 + i * 88"
+                [attr.y]="205 - getSalaryBarHeight(item.totalPayroll)"
+                width="48"
+                [attr.height]="getSalaryBarHeight(item.totalPayroll)"
+                rx="5"
+                class="salary-chart-bar"/>
+
+              <text
+                [attr.x]="59 + i * 88"
+                [attr.y]="195 - getSalaryBarHeight(item.totalPayroll)"
+                text-anchor="middle"
+                class="chart-value">
+                {{ item.totalPayroll / 1000000 | number:'1.1-1' }}M
+              </text>
+
+              <text
+                [attr.x]="59 + i * 88"
+                y="230"
+                text-anchor="middle"
+                class="chart-label">
+                {{ item.currency }}
+              </text>
+            }
+          </svg>
+        </div>
+      </section>
+
+      <!-- Department Distribution Chart -->
+      <section class="analytics-section">
+        <div class="section-header">
+          <div>
+            <h2>Department Distribution</h2>
+            <p>Employees by department</p>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <svg viewBox="0 0 760 250" role="img" aria-label="Employee distribution by department">
+            <line x1="20" y1="190" x2="740" y2="190" class="chart-axis"/>
+
+            @for (item of departmentChartData; track item.groupName; let i = $index) {
+              <rect
+                [attr.x]="25 + i * 72"
+                [attr.y]="190 - getDepartmentBarHeight(item.employeeCount)"
+                width="40"
+                [attr.height]="getDepartmentBarHeight(item.employeeCount)"
+                rx="4"
+                class="department-chart-bar"/>
+
+              <text
+                [attr.x]="45 + i * 72"
+                [attr.y]="180 - getDepartmentBarHeight(item.employeeCount)"
+                text-anchor="middle"
+                class="chart-value">
+                {{ item.employeeCount }}
+              </text>
+
+              <text
+                [attr.x]="45 + i * 72"
+                y="210"
+                text-anchor="middle"
+                class="chart-label">
+                {{ item.groupName.length > 7 ? (item.groupName | slice:0:7) + '…' : item.groupName }}
+              </text>
+            }
+          </svg>
+        </div>
+
+        <p class="chart-note">
+          Currency filter: {{ selectedCurrency === 'ALL' ? 'All Currencies' : selectedCurrency }}
+        </p>
+      </section>
+
+      <!-- Country Distribution Chart -->
+      <section class="analytics-section">
+        <div class="section-header">
+          <div>
+            <h2>Country Distribution</h2>
+            <p>Employees by country</p>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <svg viewBox="0 0 760 250" role="img" aria-label="Employee distribution by country">
+            <line x1="25" y1="190" x2="735" y2="190" class="chart-axis"/>
+
+            @for (item of countryChartData; track item.groupName; let i = $index) {
+              <rect
+                [attr.x]="35 + i * 88"
+                [attr.y]="190 - getCountryBarHeight(item.employeeCount)"
+                width="48"
+                [attr.height]="getCountryBarHeight(item.employeeCount)"
+                rx="5"
+                class="country-chart-bar"/>
+
+              <text
+                [attr.x]="59 + i * 88"
+                [attr.y]="180 - getCountryBarHeight(item.employeeCount)"
+                text-anchor="middle"
+                class="chart-value">
+                {{ item.employeeCount }}
+              </text>
+
+              <text
+                [attr.x]="59 + i * 88"
+                y="210"
+                text-anchor="middle"
+                class="chart-label">
+                {{ item.groupName.length > 9 ? (item.groupName | slice:0:9) + '…' : item.groupName }}
+              </text>
+            }
+          </svg>
+        </div>
+      </section>
+
+    </div>
+  }
+
+  <div class="analytics-grid">
+
+    <section class="analytics-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Department Analytics</h2>
+          <p>Employee distribution by department</p>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <label for="departmentCurrency">Filter by Currency</label>
+        <select id="departmentCurrency" [(ngModel)]="selectedCurrency">
+          <option value="ALL">All Currencies</option>
+          @for (currency of availableCurrencies; track currency) {
+            <option [value]="currency">{{ currency }}</option>
+          }
+        </select>
+      </div>
+
+      @if (filteredDepartmentStatistics.length > 0) {
+        <div class="distribution-list">
+
+          @for (item of filteredDepartmentStatistics; track item.groupName + '-' + item.currency) {
+            <div class="distribution-item">
+
+              <div class="distribution-info">
+                <span class="group-name">{{ item.groupName }}</span>
+                <span class="group-value">{{ item.employeeCount | number }} | {{ item.currency }}</span>
+              </div>
+
+              <div class="progress-track">
+                <div
+                  class="progress-fill department-fill"
+                  [style.width.%]="getDepartmentPercentage(item.employeeCount)">
+                </div>
+              </div>
+
+              <div class="distribution-footer">
+                <span>Average: {{ item.averageSalary | number:'1.2-2' }} {{ item.currency }}</span>
+                <span>Payroll: {{ item.totalPayroll | number:'1.2-2' }} {{ item.currency }}</span>
+              </div>
+
+            </div>
+          }
+
+        </div>
+      } @else if (!loading) {
+        <div class="empty-state">No department analytics available.</div>
+      }
+
+    </section>
+
+    <section class="analytics-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Country Analytics</h2>
+          <p>Employee distribution by country</p>
+        </div>
+      </div>
+
+      @if (countryStatistics.length > 0) {
+        <div class="distribution-list">
+
+          @for (item of countryStatistics; track item.groupName + item.currency) {
+            <div class="distribution-item">
+
+              <div class="distribution-info">
+                <span class="group-name">{{ item.groupName }}</span>
+                <span class="group-value">{{ item.employeeCount | number }} | {{ item.currency }}</span>
+              </div>
+
+              <div class="progress-track">
+                <div
+                  class="progress-fill country-fill"
+                  [style.width.%]="getCountryPercentage(item.employeeCount)">
+                </div>
+              </div>
+
+              <div class="distribution-footer">
+                <span>Average: {{ item.averageSalary | number:'1.2-2' }} {{ item.currency }}</span>
+                <span>Payroll: {{ item.totalPayroll | number:'1.2-2' }} {{ item.currency }}</span>
+              </div>
+
+            </div>
+          }
+
+        </div>
+      } @else if (!loading) {
+        <div class="empty-state">No country analytics available.</div>
+      }
+
+    </section>
+
+  </div>
+
+  <div class="dashboard-footer">
+    Salary Management System | HR Analytics
+  </div>
+
+</div>

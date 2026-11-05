@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Employee } from '../models/employee.model';
+import { environment } from '../../environments/environment';
 
 export interface EmployeePageResponse {
   content: Employee[];
@@ -16,7 +17,7 @@ export interface EmployeePageResponse {
 })
 export class EmployeeService {
 
-  private readonly apiUrl = 'http://localhost:8080/api/v1/employees';
+  private readonly apiUrl = `${environment.apiUrl}/api/v1/employees`;
 
   constructor(private http: HttpClient) {}
 
