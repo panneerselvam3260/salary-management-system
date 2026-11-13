@@ -1,5 +1,5 @@
 
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR-BACKEND-NAME.onrender.com'
+  apiUrl: 'https://salary-management-system-jutw.onrender.com'
 };
